@@ -151,6 +151,57 @@
 - 不允许直接修改 Store 中的数组来绕过已约定的业务操作。
 - 接口实现完成后，成员 D 应提供调用示例。
 
+### 3.5 调用示例（成员 D 提供，接口已实现）
+
+写入类操作失败时返回 `null` 或 `false`，不抛出异常，页面需对返回值做判断。
+
+```js
+import { useCourseStore } from '@/stores/courseStore.js'
+import { useTaskStore } from '@/stores/taskStore.js'
+import { useUserStore } from '@/stores/userStore.js'
+
+const courseStore = useCourseStore()
+const taskStore = useTaskStore()
+const userStore = useUserStore()
+
+// 新增课程（ID 由 Store 生成，name 必填；失败返回 null）
+const course = courseStore.addCourse({
+  name: '操作系统',
+  teacher: '陈老师',
+  category: '专业课',
+  color: '#EF4444',
+})
+
+// 更新课程（ID 不存在返回 null）
+courseStore.updateCourse(course.id, { teacher: '陈老师' })
+
+// 查询课程（不存在返回 undefined）
+courseStore.getCourseById('course-001')
+
+// 新增任务（title 必填，courseId 必须是已存在的课程；失败返回 null）
+const task = taskStore.addTask({
+  courseId: course.id,
+  title: '完成进程调度实验',
+  dueDate: '2026-12-25',
+  priority: 'high',
+})
+
+// 切换任务完成状态
+taskStore.toggleTask(task.id)
+
+// 查询指定课程的任务
+taskStore.getTasksByCourse(course.id)
+
+// 删除课程（会级联删除其关联任务）
+courseStore.deleteCourse(course.id)
+
+// 更新个人资料（weeklyGoal 范围 1~168，theme 为 light/dark；失败返回 null）
+userStore.updateProfile({ nickname: '小明', weeklyGoal: 12, theme: 'dark' })
+
+// 恢复默认个人设置
+userStore.resetProfile()
+```
+
 ## 4. 数据持久化
 
 使用 localStorage 保存以下数据：
