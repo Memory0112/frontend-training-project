@@ -12,19 +12,17 @@
 </template>
 
 <script setup>
-import { ref } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
+import { useCourseStore } from '@/stores/courseStore.js'
+
 const route = useRoute()
+const courseStore = useCourseStore()
 
-// mock模拟，后续要删掉
-const mockAllCourses = [
-  {id:'c001', name:'数据结构', teacher:'张老师', category:'专业课', color:'#3B82F6'},
-  {id:'c002', name:'大学英语', teacher:'李老师', category:'公共课', color:'#10b981'}
-]
-
-const course = ref(null)
 const cid = route.params.id
-course.value = mockAllCourses.find(x=>x.id === cid)
+const course = computed(() => {
+  return courseStore.getCourseById(cid)
+})
 </script>
 
 <style scoped>
