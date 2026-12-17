@@ -103,14 +103,14 @@ function cancelReset() {
   flex-direction: column;
   gap: 20px;
   max-width: 720px;
-  margin: 0 auto;
-  padding: 24px 16px;
+  margin: 0;
+  padding: 0;
 }
 
 .card {
   background: var(--color-background);
   border: 1px solid var(--color-border);
-  border-radius: 10px;
+  border-radius:6px;
   padding: 20px;
 }
 
@@ -138,7 +138,7 @@ function cancelReset() {
 .stats-value {
   font-size: 1.6rem;
   font-weight: 700;
-  color: #3b82f6;
+  color: var(--color-heading);
 }
 
 .stats-label {
@@ -180,11 +180,11 @@ function cancelReset() {
 
 .confirm-dialog {
   background: var(--color-background);
-  border-radius: 10px;
+  border-radius:6px;
   padding: 20px;
   max-width: 380px;
   width: 100%;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  box-shadow: 0 8px 24px #18243c20;
 }
 
 .confirm-dialog h3 {

@@ -41,7 +41,7 @@ select {
   max-width: 100%;
   padding: 0 10px;
   border: 1px solid #a8b4c3;
-  border-radius: 8px;
+  border-radius:6px;
   background: #fff;
   color: #17263a;
   font: inherit;

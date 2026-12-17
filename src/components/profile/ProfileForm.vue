@@ -139,9 +139,9 @@ function handleSubmit() {
 
 .form-item input:focus,
 .form-item select:focus {
-  outline: 2px solid #3b82f6;
+  outline: 2px solid var(--accent);
   outline-offset: 1px;
-  border-color: #3b82f6;
+  border-color: var(--accent);
 }
 
 .message {
@@ -166,14 +166,14 @@ function handleSubmit() {
   padding: 8px 20px;
   border: none;
   border-radius: 6px;
-  background: #3b82f6;
+  background: var(--accent);
   color: #ffffff;
   font-size: 1rem;
   cursor: pointer;
 }
 
 .btn-save:hover {
-  background: #2563eb;
+  background: var(--accent-hover);
 }
 
 /* 移动端适配：表单占满可用宽度 */

@@ -34,6 +34,7 @@ const priorityNames = { high: '高', medium: '中', low: '低' }
       <button
         type="button"
         :disabled="busy"
+        class="toggle"
         :aria-label="`${task.completed ? '恢复待完成' : '标为完成'}：${task.title}`"
         @click="emit('toggle')"
       >
@@ -67,11 +68,12 @@ const priorityNames = { high: '高', medium: '中', low: '低' }
   align-items: center;
   flex-wrap: wrap;
   gap: 12px 16px;
-  padding: 16px;
+  padding: 15px 18px;
   background: #fff;
-  border: 1px solid #d5dfe9;
-  border-radius: 12px;
+  border-bottom: 1px solid var(--line);
+  border-radius: 0;
 }
+.task-item:last-child { border-bottom: 0; }
 .task-content {
   flex: 1 1 200px;
   min-width: 0;
@@ -99,27 +101,28 @@ h3 {
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 0.8rem;
-  color: #374c67;
-  background: #edf2f9;
+  color: #475569;
+  background: #f0f2f4;
+  display: inline-flex; align-items: center; gap: 5px;
 }
-.high,
+.tag::before { content: ""; display:inline-block; width: 6px; height: 6px; border-radius: 50%; background: #87919c; }
 .overdue {
   background: #fee8e6;
   color: #952323;
 }
-.medium {
-  background: #fff1d8;
-  color: #765017;
-}
+.high::before { background: #525e6b; }
+.medium::before { background: #87919c; }
+.low::before { background: #b4bdc7; }
+.overdue::before { background: #b42318; }
 .completed {
-  background: #e3f4e9;
-  color: #235c3a;
+  background: #f0f2f4;
+  color: #475569;
 }
 button {
-  min-height: 44px;
+  min-height: 36px;
   padding: 7px 10px;
-  border: 1px solid #a8b4c3;
-  border-radius: 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
   background: #fff;
   color: #17263a;
   font: inherit;
@@ -129,7 +132,8 @@ button:disabled {
   cursor: default;
   opacity: 0.55;
 }
-.remove {
-  color: #9d2424;
-}
+button:hover:not(:disabled) { background: #f2f4f6; }
+.toggle { border-color: var(--line); color: var(--accent); }
+.remove { color: #64748b; }
+.remove:hover:not(:disabled) { color: #b42318; background: #fff2f2; }
 </style>

@@ -149,7 +149,7 @@ button {
   max-width: 100%;
   padding: 8px 10px;
   border: 1px solid #a8b4c3;
-  border-radius: 8px;
+  border-radius:6px;
   background: #fff;
   color: #17263a;
   font: inherit;
@@ -175,8 +175,8 @@ button {
   padding-inline: 14px;
 }
 .primary {
-  background: #2353a0;
-  border-color: #2353a0;
+  background: var(--accent);
+  border-color: var(--accent);
   color: #fff;
 }
 button:disabled {

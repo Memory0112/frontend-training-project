@@ -3,8 +3,7 @@ defineProps({ label: { type: String, required: true }, value: { type: [Number, S
 </script>
 <template>
   <article class="stat-card" :class="`stat-${tone}`">
-    <div class="stat-top"><span>{{ label }}</span><span class="stat-symbol" aria-hidden="true">{{ symbol }}</span></div>
+    <div class="stat-top">{{ label }}</div>
     <div class="stat-value">{{ value }}</div>
-    <div class="stat-description">{{ description }}</div>
   </article>
 </template>

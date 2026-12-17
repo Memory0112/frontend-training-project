@@ -18,6 +18,7 @@ watch(() => route.fullPath, () => { open.value = false })
         <RouterLink to="/profile" class="user-chip"><span class="user-avatar">{{ (userStore.user?.nickname || '学').slice(0, 1) }}</span><span>{{ userStore.user?.nickname || '学习者' }}</span></RouterLink>
       </header>
       <main id="main-content" class="page-content"><RouterView /></main>
+      <footer class="app-footer">©️软件学院前端学习小组</footer>
     </div>
   </div>
 </template>

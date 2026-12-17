@@ -145,6 +145,9 @@ async function toggleTask(task) {
   <section class="tasks-page" aria-labelledby="tasks-heading">
     <header class="page-header">
       <h1 id="tasks-heading">学习任务</h1>
+    </header>
+    <div class="task-toolbar">
+      <TaskFilter v-model:status="status" v-model:sort="sort" />
       <button
         ref="newTaskButton"
         type="button"
@@ -154,9 +157,7 @@ async function toggleTask(task) {
       >
         新增任务
       </button>
-    </header>
-
-    <TaskFilter v-model:status="status" v-model:sort="sort" />
+    </div>
     <div class="feedback">
       <span role="status">{{ notice }}</span>
       <span v-if="pageError" class="error" role="alert">{{ pageError }}</span>
@@ -217,13 +218,17 @@ async function toggleTask(task) {
 .tasks-page {
   width: 100%;
   min-width: 0;
-  max-width: 1020px;
-  margin-inline: auto;
-  padding: clamp(12px, 2vw, 20px);
+  max-width: 1180px;
+  margin-inline: 0;
+  padding: 0;
   align-self: start;
-  border-radius: 14px;
-  background: #f5f7fb;
+  border-radius: 8px;
+  background: transparent;
   color: #17263a;
+}
+.task-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+  padding: 12px 0; border-block: 1px solid var(--line);
 }
 .page-header {
   display: flex;
@@ -242,23 +247,26 @@ h2 {
   font-size: 1.2rem;
 }
 .feedback {
-  min-height: 22px;
+  min-height: 0;
   margin: 5px 0;
   color: #315942;
   font-size: 0.875rem;
 }
 .task-list {
   display: grid;
-  gap: 10px;
+  gap: 0;
   margin: 0;
   padding: 0;
+  background: var(--color-background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
   list-style: none;
 }
 .empty {
   padding: 26px 14px;
   margin: 0;
   border: 1px dashed #a8b4c3;
-  border-radius: 12px;
+  border-radius: 8px;
   color: #465870;
   text-align: center;
 }
@@ -281,8 +289,8 @@ button:disabled {
   color: #fff;
 }
 .primary {
-  background: #2353a0;
-  border-color: #2353a0;
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .danger {
   background: #9d2424;
@@ -294,7 +302,7 @@ button:disabled {
   max-height: calc(100% - 24px);
   padding: 20px;
   border: 1px solid #d5dfe9;
-  border-radius: 14px;
+  border-radius: 8px;
   color: #17263a;
   background: #fff;
 }
