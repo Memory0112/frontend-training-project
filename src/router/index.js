@@ -31,7 +31,7 @@ const routes = [
   {
     path: '/statistics',
     name: 'statistics',
-    component: () => import('../views/StatisticsPendingView.vue'),
+    component: () => import('../views/StatisticsView.vue'),
     meta: { title: '学习统计' },
   },
   {

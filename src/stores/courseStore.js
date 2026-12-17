@@ -13,13 +13,25 @@ import { watch } from 'vue'
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { loadData, saveData, STORAGE_KEYS } from '../utils/storage.js'
+import { COURSE_CATEGORIES } from '../data/courseCategories.js'
 import { mockCourses } from '../data/mockData.js'
 import { useTaskStore } from './taskStore.js'
 
 /** 判断数据是否为合法课程数组（用于 localStorage 数据校验） */
 function isCourseArray(value) {
-  return Array.isArray(value) && value.every(
-    (item) => item && typeof item.id === 'string' && typeof item.name === 'string',
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item.id === 'string' &&
+        typeof item.name === 'string' &&
+        Boolean(item.name.trim()) &&
+        typeof item.teacher === 'string' &&
+        typeof item.category === 'string' &&
+        typeof item.color === 'string' &&
+        /^#[0-9a-f]{6}$/i.test(item.color),
+    )
   )
 }
 
@@ -30,7 +42,13 @@ function generateCourseId() {
 
 export const useCourseStore = defineStore('course', () => {
   // 首次访问无数据时加载 Mock 数据；本地数据损坏时同样回退
-  const courses = ref(loadData(STORAGE_KEYS.courses, mockCourses, isCourseArray))
+  const courses = ref(
+    loadData(
+      STORAGE_KEYS.courses,
+      mockCourses.map((course) => ({ ...course })),
+      isCourseArray,
+    ),
+  )
 
   // 数据变化时自动保存
   watch(
@@ -50,11 +68,19 @@ export const useCourseStore = defineStore('course', () => {
     if (!courseData || typeof courseData.name !== 'string' || courseData.name.trim() === '') {
       return null
     }
+    if (courseData.category !== undefined && !COURSE_CATEGORIES.includes(courseData.category))
+      return null
+    if (
+      courseData.color !== undefined &&
+      (typeof courseData.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(courseData.color))
+    )
+      return null
+    if (courseData.teacher !== undefined && typeof courseData.teacher !== 'string') return null
     const course = {
       id: generateCourseId(),
       name: courseData.name.trim(),
       teacher: courseData.teacher || '',
-      category: courseData.category || '未分类',
+      category: courseData.category || '专业课',
       color: courseData.color || '#3B82F6',
     }
     courses.value.push(course)
@@ -73,8 +99,23 @@ export const useCourseStore = defineStore('course', () => {
       return null
     }
     // 不允许通过更新修改 ID
-    const allowed = { ...updates }
-    delete allowed.id
+    const allowed = {}
+    if (updates.name !== undefined) {
+      if (typeof updates.name !== 'string' || !updates.name.trim()) return null
+      allowed.name = updates.name.trim()
+    }
+    if (updates.teacher !== undefined) {
+      if (typeof updates.teacher !== 'string') return null
+      allowed.teacher = updates.teacher.trim()
+    }
+    if (updates.category !== undefined) {
+      if (!COURSE_CATEGORIES.includes(updates.category)) return null
+      allowed.category = updates.category
+    }
+    if (updates.color !== undefined) {
+      if (typeof updates.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(updates.color)) return null
+      allowed.color = updates.color
+    }
     Object.assign(course, allowed)
     return course
   }
@@ -105,7 +146,12 @@ export const useCourseStore = defineStore('course', () => {
     return courses.value.find((item) => item.id === id)
   }
 
+  function resetCourses() {
+    courses.value = mockCourses.map((course) => ({ ...course }))
+  }
+
   return {
+    resetCourses,
     courses,
     addCourse,
     updateCourse,

@@ -22,6 +22,6 @@ const links = [
         <svg class="nav-icon" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path :d="link.icon" /></svg>{{ link.label }}
       </RouterLink>
     </nav>
-    <div class="sidebar-footer"><span class="footer-dot"></span> 课程实训 · 小组项目 <small>Vue 3 · Vite</small></div>
+    <div class="sidebar-footer">课程实训</div>
   </aside>
 </template>

@@ -24,13 +24,13 @@
 
 ### 2.1 课程 Course
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | string | 课程唯一 ID |
-| name | string | 课程名称，必填 |
-| teacher | string | 教师名称 |
-| category | string | 课程分类 |
-| color | string | 课程展示颜色 |
+| 字段     | 类型   | 说明           |
+| -------- | ------ | -------------- |
+| id       | string | 课程唯一 ID    |
+| name     | string | 课程名称，必填 |
+| teacher  | string | 教师名称       |
+| category | string | 课程分类       |
+| color    | string | 课程展示颜色   |
 
 示例：
 
@@ -46,14 +46,14 @@
 
 ### 2.2 学习任务 Task
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | string | 任务唯一 ID |
-| courseId | string | 关联课程 ID |
-| title | string | 任务标题，必填 |
-| dueDate | string | 截止日期，YYYY-MM-DD |
-| priority | string | high / medium / low |
-| completed | boolean | 是否已完成 |
+| 字段      | 类型    | 说明                 |
+| --------- | ------- | -------------------- |
+| id        | string  | 任务唯一 ID          |
+| courseId  | string  | 关联课程 ID          |
+| title     | string  | 任务标题，必填       |
+| dueDate   | string  | 截止日期，YYYY-MM-DD |
+| priority  | string  | high / medium / low  |
+| completed | boolean | 是否已完成           |
 
 示例：
 
@@ -72,12 +72,12 @@
 
 ### 2.3 用户 User
 
-| 字段 | 类型 | 说明 |
-|---|---|---|
-| id | string | 用户 ID |
-| nickname | string | 昵称 |
+| 字段       | 类型   | 说明               |
+| ---------- | ------ | ------------------ |
+| id         | string | 用户 ID            |
+| nickname   | string | 昵称               |
 | weeklyGoal | number | 每周目标学习小时数 |
-| theme | string | light / dark |
+| theme      | string | light / dark       |
 
 示例：
 
@@ -206,11 +206,11 @@ userStore.resetProfile()
 
 使用 localStorage 保存以下数据：
 
-| 存储键 | 数据内容 |
-|---|---|
+| 存储键           | 数据内容 |
+| ---------------- | -------- |
 | studyhub:courses | 课程数组 |
-| studyhub:tasks | 任务数组 |
-| studyhub:user | 用户资料 |
+| studyhub:tasks   | 任务数组 |
+| studyhub:user    | 用户资料 |
 
 首次访问且没有已保存数据时，使用 `src/data/mockData.js` 中的演示数据。
 
@@ -220,14 +220,14 @@ userStore.resetProfile()
 
 ## 5. 页面路由统一约定
 
-| 路由 | 页面 | 负责人 |
-|---|---|---|
-| `/` | 学习总览 Dashboard | A |
-| `/courses` | 课程列表 | B |
-| `/courses/:id` | 课程详情 | B |
-| `/tasks` | 学习任务 | C |
-| `/statistics` | 学习统计 | E |
-| `/profile` | 个人中心 | D |
+| 路由           | 页面               | 负责人 |
+| -------------- | ------------------ | ------ |
+| `/`            | 学习总览 Dashboard | A      |
+| `/courses`     | 课程列表           | B      |
+| `/courses/:id` | 课程详情           | B      |
+| `/tasks`       | 学习任务           | C      |
+| `/statistics`  | 学习统计           | E      |
+| `/profile`     | 个人中心           | D      |
 
 由 A 统一维护 `src/router/index.js`。
 
@@ -259,13 +259,13 @@ userStore.resetProfile()
 
 ## 7. 五人模块对接
 
-| 成员 | 使用的数据 | 需要对接的模块 |
-|---|---|---|
-| A | 课程、任务 | D |
-| B | 课程 | D |
-| C | 课程、任务 | B、D |
-| D | 课程、任务、用户 | 全体成员 |
-| E | 课程、任务 | B、C、D |
+| 成员 | 使用的数据       | 需要对接的模块 |
+| ---- | ---------------- | -------------- |
+| A    | 课程、任务       | D              |
+| B    | 课程             | D              |
+| C    | 课程、任务       | B、D           |
+| D    | 课程、任务、用户 | 全体成员       |
+| E    | 课程、任务       | B、C、D        |
 
 在成员 D 的 Store 尚未开发完成前，各模块可以先使用本地示例数据开发界面，但合并前必须切换为统一 Store。
 
@@ -298,3 +298,19 @@ userStore.resetProfile()
 ---
 
 本规范由团队共同遵守。实际接口实现应与文档保持一致，若有调整，需要同步更新文档和相关测试。
+
+## 10. 最终整合补充
+
+- 课程分类选项统一为专业课、公共课、选修课；历史分类在编辑时需重新选择。
+- 保留 D 的 Store 定义及原有存储键，E 的统计组件直接读取共享数据，不另建 Store。
+- `resetCourses()`、`resetTasks()` 供个人中心重置演示数据时调用，与 `resetProfile()` 配套使用。
+- 写入失败继续返回 null 或 false；用户资料校验全部通过后才提交更新。
+- 截止日期为有效 YYYY-MM-DD 日期，Store 兼容未设置日期的空字符串，任务表单要求填写日期。
+
+## 11. 课程资料扩展
+
+资料实体包含 id、courseId、name、type、size、createdAt、blob，文件内容与元数据存于 IndexedDB（studyhub-materials / files），Pinia 仅维护界面所需的元数据。单文件上限 20 MiB，每门课程资料上限 100 MiB。文件保留于当前浏览器、站点来源和设备，不上传服务器或跨设备同步。删除课程和重置演示数据前会清理对应资料，失败时停止操作。课程卡片的任务数和完成率始终由 taskStore 实时派生。
+
+## 12. 任务紧急程度与排序
+
+界面将 high、medium、low 分别显示为 P1（红，紧急）、P2（黄，一般）、P3（绿，不紧急）。存储字段 priority 和既有值不变。排序支持截止日期升降序及紧急程度高低双向；无日期的任务在日期排序中始终置于末尾。

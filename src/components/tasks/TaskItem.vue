@@ -1,4 +1,5 @@
 <script setup>
+import UrgencyBadge from './UrgencyBadge.vue'
 defineProps({
   task: { type: Object, required: true },
   courseName: { type: String, default: '' },
@@ -7,7 +8,6 @@ defineProps({
 })
 
 const emit = defineEmits(['toggle', 'edit', 'remove'])
-const priorityNames = { high: '高', medium: '中', low: '低' }
 </script>
 
 <template>
@@ -22,9 +22,7 @@ const priorityNames = { high: '高', medium: '中', low: '低' }
         <span v-else>未设置截止日期</span>
       </div>
       <div class="tags">
-        <span class="tag" :class="priorityNames[task.priority] ? task.priority : ''">
-          优先级 {{ priorityNames[task.priority] || '未设置' }}
-        </span>
+        <UrgencyBadge :priority="task.priority" />
         <span class="tag" :class="{ completed: task.completed, overdue }">
           {{ task.completed ? '已完成' : overdue ? '已逾期' : '待完成' }}
         </span>
@@ -69,11 +67,13 @@ const priorityNames = { high: '高', medium: '中', low: '低' }
   flex-wrap: wrap;
   gap: 12px 16px;
   padding: 15px 18px;
-  background: #fff;
+  background: var(--theme-surface, #fff);
   border-bottom: 1px solid var(--line);
   border-radius: 0;
 }
-.task-item:last-child { border-bottom: 0; }
+.task-item:last-child {
+  border-bottom: 0;
+}
 .task-content {
   flex: 1 1 200px;
   min-width: 0;
@@ -88,7 +88,7 @@ h3 {
   flex-wrap: wrap;
   gap: 4px 14px;
   margin: 6px 0 9px;
-  color: #465870;
+  color: var(--theme-text, #465870);
   font-size: 0.875rem;
 }
 .tags,
@@ -101,30 +101,47 @@ h3 {
   padding: 2px 8px;
   border-radius: 6px;
   font-size: 0.8rem;
-  color: #475569;
-  background: #f0f2f4;
-  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--theme-text, #475569);
+  background: var(--theme-subtle, #f0f2f4);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
-.tag::before { content: ""; display:inline-block; width: 6px; height: 6px; border-radius: 50%; background: #87919c; }
+.tag::before {
+  content: '';
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #87919c;
+}
 .overdue {
-  background: #fee8e6;
-  color: #952323;
+  background: var(--theme-danger-soft, #fee8e6);
+  color: var(--theme-danger, #952323);
 }
-.high::before { background: #525e6b; }
-.medium::before { background: #87919c; }
-.low::before { background: #b4bdc7; }
-.overdue::before { background: #b42318; }
+.high::before {
+  background: #525e6b;
+}
+.medium::before {
+  background: #87919c;
+}
+.low::before {
+  background: #b4bdc7;
+}
+.overdue::before {
+  background: #b42318;
+}
 .completed {
-  background: #f0f2f4;
-  color: #475569;
+  background: var(--theme-subtle, #f0f2f4);
+  color: var(--theme-text, #475569);
 }
 button {
   min-height: 36px;
   padding: 7px 10px;
   border: 1px solid transparent;
   border-radius: 5px;
-  background: #fff;
-  color: #17263a;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-text, #17263a);
   font: inherit;
   cursor: pointer;
 }
@@ -132,8 +149,18 @@ button:disabled {
   cursor: default;
   opacity: 0.55;
 }
-button:hover:not(:disabled) { background: #f2f4f6; }
-.toggle { border-color: var(--line); color: var(--accent); }
-.remove { color: #64748b; }
-.remove:hover:not(:disabled) { color: #b42318; background: #fff2f2; }
+button:hover:not(:disabled) {
+  background: var(--theme-subtle, #f2f4f6);
+}
+.toggle {
+  border-color: var(--line);
+  color: var(--accent-text, var(--accent));
+}
+.remove {
+  color: var(--theme-muted, #64748b);
+}
+.remove:hover:not(:disabled) {
+  color: var(--theme-danger, #b42318);
+  background: var(--theme-subtle, #fff2f2);
+}
 </style>

@@ -1,28 +1,33 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
+import { sortTasks } from '@/utils/taskUrgency.js'
 import TaskFilter from '../components/tasks/TaskFilter.vue'
 import TaskForm from '../components/tasks/TaskForm.vue'
 import TaskItem from '../components/tasks/TaskItem.vue'
 import { useCourseStore } from '../stores/courseStore.js'
+import { useToastStore } from '../stores/toastStore.js'
 import { useTaskStore } from '../stores/taskStore.js'
 
 const courseStore = useCourseStore()
 const taskStore = useTaskStore()
+const toast = useToastStore()
 const courses = computed(() => courseStore.courses)
 const tasks = computed(() => taskStore.tasks)
 const courseNames = computed(() => new Map(courses.value.map(({ id, name }) => [id, name])))
 
+const route = useRoute()
+const router = useRouter()
+const keyword = ref('')
+const courseId = ref(typeof route.query.courseId === 'string' ? route.query.courseId : '')
 const status = ref('all')
 const sort = ref('dueDate')
-const priorityOrder = { high: 0, medium: 1, low: 2 }
 const dialog = ref(null)
 const newTaskButton = ref(null)
 const mode = ref('')
 const selectedTask = ref(null)
 const busy = ref(false)
 const dialogError = ref('')
-const pageError = ref('')
-const notice = ref('')
 let dialogTrigger
 
 function localDay() {
@@ -35,30 +40,25 @@ function localDay() {
 const today = ref(localDay())
 let clock
 onMounted(() => {
+  if (route.query.create === '1' && courses.value.some((c) => c.id === courseId.value)) {
+    openDialog('create')
+    router.replace({ name: 'tasks', query: { courseId: courseId.value } })
+  }
   clock = window.setInterval(() => {
     today.value = localDay()
   }, 30_000)
 })
 onUnmounted(() => window.clearInterval(clock))
 
-function compareDate(a, b) {
-  return (a.dueDate || '9999-12-31').localeCompare(b.dueDate || '9999-12-31')
-}
-
-function comparePriority(a, b) {
-  return (priorityOrder[a.priority] ?? 3) - (priorityOrder[b.priority] ?? 3)
-}
-
 const visibleTasks = computed(() => {
   const filtered = tasks.value.filter((task) => {
+    if (courseId.value && task.courseId !== courseId.value) return false
+    if (!task.title.toLocaleLowerCase().includes(keyword.value.trim().toLocaleLowerCase()))
+      return false
     if (status.value === 'all') return true
     return task.completed === (status.value === 'completed')
   })
-  return filtered.sort((a, b) =>
-    sort.value === 'priority'
-      ? comparePriority(a, b) || compareDate(a, b)
-      : compareDate(a, b) || comparePriority(a, b),
-  )
+  return sortTasks(filtered, sort.value)
 })
 
 async function openDialog(nextMode, task = null) {
@@ -66,8 +66,6 @@ async function openDialog(nextMode, task = null) {
   selectedTask.value = task
   mode.value = nextMode
   dialogError.value = ''
-  notice.value = ''
-  pageError.value = ''
   dialog.value.showModal()
   await nextTick()
   if (nextMode === 'delete') dialog.value.querySelector('[data-cancel]')?.focus()
@@ -83,18 +81,19 @@ function restoreFocus() {
 async function applyChange(action, success, failure, errorTarget) {
   if (busy.value) return false
   busy.value = true
-  errorTarget.value = ''
-  notice.value = ''
+  if (errorTarget) errorTarget.value = ''
   try {
     const result = await action()
-    if (result === false || result?.success === false) {
-      errorTarget.value = failure
+    if (result == null || result === false || result?.success === false) {
+      if (errorTarget) errorTarget.value = failure
+      toast.error(failure)
       return false
     }
-    notice.value = success
+    toast.success(success)
     return true
   } catch {
-    errorTarget.value = failure
+    if (errorTarget) errorTarget.value = failure
+    toast.error(failure)
     return false
   } finally {
     busy.value = false
@@ -113,7 +112,11 @@ async function saveTask(fields) {
     dialogError,
   )
   if (saved) {
-    if (!task && status.value === 'completed') status.value = 'all'
+    if (!task) {
+      status.value = 'all'
+      keyword.value = ''
+      courseId.value = fields.courseId
+    }
     dialog.value.close()
   }
 }
@@ -134,7 +137,7 @@ async function toggleTask(task) {
     () => taskStore.toggleTask(task.id),
     task.completed ? '已恢复为待完成。' : '已标为完成。',
     '更新任务状态失败，请重试。',
-    pageError,
+    null,
   )
   await nextTick()
   if (updated && !trigger?.isConnected) newTaskButton.value?.focus()
@@ -147,20 +150,23 @@ async function toggleTask(task) {
       <h1 id="tasks-heading">学习任务</h1>
     </header>
     <div class="task-toolbar">
-      <TaskFilter v-model:status="status" v-model:sort="sort" />
-      <button
-        ref="newTaskButton"
-        type="button"
-        class="primary"
-        :disabled="busy"
-        @click="openDialog('create')"
+      <TaskFilter
+        v-model:status="status"
+        v-model:sort="sort"
+        v-model:course-id="courseId"
+        v-model:keyword="keyword"
+        :courses="courses"
       >
-        新增任务
-      </button>
-    </div>
-    <div class="feedback">
-      <span role="status">{{ notice }}</span>
-      <span v-if="pageError" class="error" role="alert">{{ pageError }}</span>
+        <button
+          ref="newTaskButton"
+          type="button"
+          class="primary"
+          :disabled="busy"
+          @click="openDialog('create')"
+        >
+          新增任务
+        </button>
+      </TaskFilter>
     </div>
 
     <ul v-if="visibleTasks.length" class="task-list">
@@ -204,6 +210,7 @@ async function toggleTask(task) {
         <TaskForm
           v-else
           :task="selectedTask"
+          :initial-course-id="courseId"
           :courses="courses"
           :saving="busy"
           @save="saveTask"
@@ -224,11 +231,12 @@ async function toggleTask(task) {
   align-self: start;
   border-radius: 8px;
   background: transparent;
-  color: #17263a;
+  color: var(--theme-text, #17263a);
 }
 .task-toolbar {
-  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 12px 0; border-block: 1px solid var(--line);
+  container-type: inline-size;
+  padding: 12px 0;
+  border-block: 1px solid var(--line);
 }
 .page-header {
   display: flex;
@@ -249,7 +257,7 @@ h2 {
 .feedback {
   min-height: 0;
   margin: 5px 0;
-  color: #315942;
+  color: var(--theme-text, #315942);
   font-size: 0.875rem;
 }
 .task-list {
@@ -267,7 +275,7 @@ h2 {
   margin: 0;
   border: 1px dashed #a8b4c3;
   border-radius: 8px;
-  color: #465870;
+  color: var(--theme-text, #465870);
   text-align: center;
 }
 button {
@@ -275,8 +283,8 @@ button {
   padding: 8px 14px;
   border: 1px solid #a8b4c3;
   border-radius: 8px;
-  color: #17263a;
-  background: #fff;
+  color: var(--theme-text, #17263a);
+  background: var(--theme-surface, #fff);
   font: inherit;
   cursor: pointer;
 }
@@ -303,8 +311,8 @@ button:disabled {
   padding: 20px;
   border: 1px solid #d5dfe9;
   border-radius: 8px;
-  color: #17263a;
-  background: #fff;
+  color: var(--theme-text, #17263a);
+  background: var(--theme-surface, #fff);
 }
 .task-dialog::backdrop {
   background: rgb(23 38 58 / 45%);
@@ -319,6 +327,6 @@ button:disabled {
   gap: 8px;
 }
 .error {
-  color: #9d2424;
+  color: var(--theme-danger, #9d2424);
 }
 </style>

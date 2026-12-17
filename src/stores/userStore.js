@@ -18,7 +18,17 @@ const VALID_THEMES = ['light', 'dark']
 
 /** 判断数据是否为合法用户对象（用于 localStorage 数据校验） */
 function isUserObject(value) {
-  return Boolean(value) && typeof value === 'object' && typeof value.nickname === 'string'
+  return (
+    Boolean(value) &&
+    typeof value === 'object' &&
+    typeof value.nickname === 'string' &&
+    Boolean(value.nickname.trim()) &&
+    typeof value.id === 'string' &&
+    Number.isInteger(value.weeklyGoal) &&
+    value.weeklyGoal >= 1 &&
+    value.weeklyGoal <= 168 &&
+    VALID_THEMES.includes(value.theme)
+  )
 }
 
 /** 复制一份默认用户资料，避免 mockUser 被意外修改 */
@@ -48,12 +58,13 @@ export const useUserStore = defineStore('user', () => {
     if (!updates || typeof updates !== 'object') {
       return null
     }
+    const next = { ...user.value }
     // 昵称必须是非空字符串
     if (updates.nickname !== undefined) {
       if (typeof updates.nickname !== 'string' || updates.nickname.trim() === '') {
         return null
       }
-      user.value.nickname = updates.nickname.trim()
+      next.nickname = updates.nickname.trim()
     }
     // 每周目标必须是 1~168 之间的数字（一周共 168 小时）
     if (updates.weeklyGoal !== undefined) {
@@ -61,15 +72,16 @@ export const useUserStore = defineStore('user', () => {
       if (!Number.isFinite(goal) || goal < 1 || goal > 168) {
         return null
       }
-      user.value.weeklyGoal = Math.round(goal)
+      next.weeklyGoal = Math.round(goal)
     }
     // 主题必须是 light 或 dark
     if (updates.theme !== undefined) {
       if (!VALID_THEMES.includes(updates.theme)) {
         return null
       }
-      user.value.theme = updates.theme
+      next.theme = updates.theme
     }
+    user.value = next
     return { ...user.value }
   }
 

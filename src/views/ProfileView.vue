@@ -12,40 +12,50 @@ import { computed, ref } from 'vue'
 import { useUserStore } from '../stores/userStore.js'
 import { useCourseStore } from '../stores/courseStore.js'
 import { useTaskStore } from '../stores/taskStore.js'
+import { useToastStore } from '../stores/toastStore.js'
+import { useMaterialStore } from '../stores/materialStore.js'
 import { clearAllData } from '../utils/storage.js'
-import { mockCourses, mockTasks } from '../data/mockData.js'
 import ProfileForm from '../components/profile/ProfileForm.vue'
 
 const userStore = useUserStore()
 const courseStore = useCourseStore()
 const taskStore = useTaskStore()
+const materialStore = useMaterialStore()
+const toast = useToastStore()
+const resetError = ref('')
 
 // 数据概况（直接来自共享 Store，保证与其他页面同步）
 const courseCount = computed(() => courseStore.courses.length)
 const taskCount = computed(() => taskStore.tasks.length)
-const completedCount = computed(
-  () => taskStore.tasks.filter((task) => task.completed).length,
-)
+const completedCount = computed(() => taskStore.tasks.filter((task) => task.completed).length)
 
 // 重置演示数据的确认弹层
 const showResetConfirm = ref(false)
 
 /** 打开确认弹层 */
 function askReset() {
+  resetError.value = ''
   showResetConfirm.value = true
 }
 
 /** 确认重置：清空本地数据，恢复 Mock 演示数据 */
-function confirmReset() {
+async function confirmReset() {
+  if (!(await materialStore.clear())) {
+    resetError.value = materialStore.error || '资料正在处理，请稍后重试。'
+    toast.error(resetError.value)
+    return
+  }
   clearAllData()
-  courseStore.courses = mockCourses.map((course) => ({ ...course }))
-  taskStore.tasks = mockTasks.map((task) => ({ ...task }))
+  courseStore.resetCourses()
+  taskStore.resetTasks()
   userStore.resetProfile()
   showResetConfirm.value = false
+  toast.success('已恢复演示数据')
 }
 
 /** 取消重置 */
 function cancelReset() {
+  if (materialStore.busy) return
   showResetConfirm.value = false
 }
 </script>
@@ -79,7 +89,9 @@ function cancelReset() {
 
     <div class="card danger-card">
       <h2>演示数据</h2>
-      <p class="danger-tip">重置后，本地保存的课程、任务与个人设置将全部恢复为演示数据，且无法撤销。</p>
+      <p class="danger-tip">
+        重置后，本地保存的课程、任务与个人设置将全部恢复为演示数据，课程资料将被删除，且无法撤销。
+      </p>
       <button type="button" class="btn-reset" @click="askReset">重置演示数据</button>
     </div>
 
@@ -87,10 +99,20 @@ function cancelReset() {
     <div v-if="showResetConfirm" class="confirm-mask" @click.self="cancelReset">
       <div class="confirm-dialog" role="dialog" aria-modal="true">
         <h3>确认重置演示数据？</h3>
-        <p>此操作会清空你当前保存的所有课程、任务和个人设置，并恢复为初始演示数据，无法撤销。</p>
+        <p>
+          此操作会清空你当前保存的所有课程、任务、课程资料和个人设置，并恢复为初始演示数据，无法撤销。
+        </p>
+        <p v-if="resetError" role="alert">{{ resetError }}</p>
         <div class="confirm-actions">
           <button type="button" class="btn-cancel" @click="cancelReset">取消</button>
-          <button type="button" class="btn-confirm" @click="confirmReset">确认重置</button>
+          <button
+            type="button"
+            class="btn-confirm"
+            :disabled="materialStore.busy"
+            @click="confirmReset"
+          >
+            确认重置
+          </button>
         </div>
       </div>
     </div>
@@ -110,7 +132,7 @@ function cancelReset() {
 .card {
   background: var(--color-background);
   border: 1px solid var(--color-border);
-  border-radius:6px;
+  border-radius: 6px;
   padding: 20px;
 }
 
@@ -157,13 +179,13 @@ function cancelReset() {
   border: 1px solid #ef4444;
   border-radius: 6px;
   background: transparent;
-  color: #ef4444;
+  color: var(--theme-danger, #ef4444);
   font-size: 0.95rem;
   cursor: pointer;
 }
 
 .btn-reset:hover {
-  background: #fef2f2;
+  background: var(--theme-subtle, #fef2f2);
 }
 
 /* 确认弹层 */
@@ -180,7 +202,7 @@ function cancelReset() {
 
 .confirm-dialog {
   background: var(--color-background);
-  border-radius:6px;
+  border-radius: 6px;
   padding: 20px;
   max-width: 380px;
   width: 100%;

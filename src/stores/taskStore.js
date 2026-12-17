@@ -18,11 +18,28 @@ import { useCourseStore } from './courseStore.js'
 
 /** 优先级合法取值 */
 const VALID_PRIORITIES = ['high', 'medium', 'low']
+function validDate(value) {
+  if (value === '') return true
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+  const date = new Date(value)
+  return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value
+}
 
 /** 判断数据是否为合法任务数组（用于 localStorage 数据校验） */
 function isTaskArray(value) {
-  return Array.isArray(value) && value.every(
-    (item) => item && typeof item.id === 'string' && typeof item.courseId === 'string',
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (item) =>
+        item &&
+        typeof item.id === 'string' &&
+        typeof item.courseId === 'string' &&
+        typeof item.title === 'string' &&
+        Boolean(item.title.trim()) &&
+        validDate(item.dueDate) &&
+        VALID_PRIORITIES.includes(item.priority) &&
+        typeof item.completed === 'boolean',
+    )
   )
 }
 
@@ -33,7 +50,15 @@ function generateTaskId() {
 
 export const useTaskStore = defineStore('task', () => {
   // 首次访问无数据时加载 Mock 数据；本地数据损坏时同样回退
-  const tasks = ref(loadData(STORAGE_KEYS.tasks, mockTasks, isTaskArray))
+  const tasks = ref(
+    loadData(
+      STORAGE_KEYS.tasks,
+      mockTasks
+        .filter((task) => useCourseStore().getCourseById(task.courseId))
+        .map((task) => ({ ...task })),
+      isTaskArray,
+    ),
+  )
 
   // 数据变化时自动保存
   watch(
@@ -62,6 +87,10 @@ export const useTaskStore = defineStore('task', () => {
     if (!courseStore.getCourseById(taskData.courseId)) {
       return null
     }
+    if (taskData.dueDate !== undefined && !validDate(taskData.dueDate)) return null
+    if (taskData.priority !== undefined && !VALID_PRIORITIES.includes(taskData.priority))
+      return null
+    if (taskData.completed !== undefined && typeof taskData.completed !== 'boolean') return null
     const task = {
       id: generateTaskId(),
       courseId: taskData.courseId,
@@ -85,8 +114,13 @@ export const useTaskStore = defineStore('task', () => {
     if (!task || !updates) {
       return null
     }
-    const allowed = { ...updates }
-    delete allowed.id
+    const allowed = Object.fromEntries(
+      ['courseId', 'title', 'dueDate', 'priority', 'completed']
+        .filter((key) => updates[key] !== undefined)
+        .map((key) => [key, updates[key]]),
+    )
+    if (allowed.dueDate !== undefined && !validDate(allowed.dueDate)) return null
+    if (allowed.completed !== undefined && typeof allowed.completed !== 'boolean') return null
     // 更新关联课程时，目标课程必须存在
     if (allowed.courseId !== undefined) {
       const courseStore = useCourseStore()
@@ -154,7 +188,12 @@ export const useTaskStore = defineStore('task', () => {
     return tasks.value.filter((item) => item.courseId === courseId)
   }
 
+  function resetTasks() {
+    tasks.value = mockTasks.map((task) => ({ ...task }))
+  }
+
   return {
+    resetTasks,
     tasks,
     addTask,
     updateTask,

@@ -7,9 +7,11 @@
  * 提交时调用 userStore.updateProfile 保存，失败时给出错误提示。
  */
 import { reactive, ref, watch } from 'vue'
+import { useToastStore } from '../../stores/toastStore.js'
 import { useUserStore } from '../../stores/userStore.js'
 
 const userStore = useUserStore()
+const toast = useToastStore()
 
 // 表单数据（从 Store 同步初始值）
 const form = reactive({
@@ -20,7 +22,6 @@ const form = reactive({
 
 // 校验与提示状态
 const errorMessage = ref('')
-const successMessage = ref('')
 
 // Store 中的资料被重置时，同步刷新表单
 watch(
@@ -47,10 +48,10 @@ function validate() {
 
 /** 提交表单 */
 function handleSubmit() {
-  successMessage.value = ''
   const error = validate()
   if (error) {
     errorMessage.value = error
+    toast.error(error)
     return
   }
   const result = userStore.updateProfile({
@@ -60,9 +61,10 @@ function handleSubmit() {
   })
   if (result) {
     errorMessage.value = ''
-    successMessage.value = '已保存'
+    toast.success('个人设置已保存')
   } else {
     errorMessage.value = '保存失败，请检查输入后重试'
+    toast.error(errorMessage.value)
   }
 }
 </script>
@@ -101,7 +103,6 @@ function handleSubmit() {
     </div>
 
     <p v-if="errorMessage" class="message message-error" role="alert">{{ errorMessage }}</p>
-    <p v-if="successMessage" class="message message-success">{{ successMessage }}</p>
 
     <button type="submit" class="btn-save">保存设置</button>
   </form>
@@ -152,13 +153,13 @@ function handleSubmit() {
 }
 
 .message-error {
-  background: #fee2e2;
-  color: #b91c1c;
+  background: var(--theme-danger-soft, #fee2e2);
+  color: var(--theme-danger, #b91c1c);
 }
 
 .message-success {
-  background: #dcfce7;
-  color: #15803d;
+  background: var(--theme-success-soft, #dcfce7);
+  color: var(--theme-success, #15803d);
 }
 
 .btn-save {

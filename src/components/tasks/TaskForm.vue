@@ -1,10 +1,14 @@
 <script setup>
 import { nextTick, onMounted, reactive, ref } from 'vue'
+import { URGENCY_LEVELS } from '@/utils/taskUrgency.js'
+import { useToastStore } from '@/stores/toastStore.js'
+const toast = useToastStore()
 
 const props = defineProps({
   task: { type: Object, default: null },
   courses: { type: Array, required: true },
   saving: Boolean,
+  initialCourseId: { type: String, default: '' },
 })
 const emit = defineEmits(['save', 'cancel'])
 
@@ -14,7 +18,9 @@ const fields = reactive({
   title: props.task?.title ?? '',
   courseId: props.courses.some((course) => course.id === props.task?.courseId)
     ? props.task.courseId
-    : '',
+    : !props.task && props.courses.some((c) => c.id === props.initialCourseId)
+      ? props.initialCourseId
+      : '',
   priority: props.task?.priority ?? 'medium',
   dueDate: props.task?.dueDate ?? '',
 })
@@ -39,6 +45,7 @@ async function submit() {
   errors.dueDate = validDate ? '' : '请选择有效的截止日期。'
 
   if (Object.values(errors).some(Boolean)) {
+    toast.error(Object.values(errors).find(Boolean))
     await nextTick()
     formElement.value?.querySelector('[aria-invalid="true"]')?.focus()
     return
@@ -90,11 +97,11 @@ async function submit() {
         <span v-if="!courses.length" class="hint">请先到课程管理添加课程。</span>
       </div>
       <div class="field">
-        <label for="task-priority">优先级</label>
+        <label for="task-priority">紧急程度</label>
         <select id="task-priority" v-model="fields.priority">
-          <option value="high">高</option>
-          <option value="medium">中</option>
-          <option value="low">低</option>
+          <option v-for="level in URGENCY_LEVELS" :key="level.value" :value="level.value">
+            {{ level.light }} {{ level.code }} · {{ level.label }}
+          </option>
         </select>
       </div>
       <div class="field">
@@ -149,19 +156,19 @@ button {
   max-width: 100%;
   padding: 8px 10px;
   border: 1px solid #a8b4c3;
-  border-radius:6px;
-  background: #fff;
-  color: #17263a;
+  border-radius: 6px;
+  background: var(--theme-surface, #fff);
+  color: var(--theme-text, #17263a);
   font: inherit;
 }
 [aria-invalid='true'] {
   border-color: #bd3333;
 }
 .error {
-  color: #9d2424;
+  color: var(--theme-danger, #9d2424);
 }
 .hint {
-  color: #465870;
+  color: var(--theme-text, #465870);
 }
 .actions {
   display: flex;
