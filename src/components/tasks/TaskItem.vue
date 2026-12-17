@@ -1,0 +1,135 @@
+<script setup>
+defineProps({
+  task: { type: Object, required: true },
+  courseName: { type: String, default: '' },
+  overdue: Boolean,
+  busy: Boolean,
+})
+
+const emit = defineEmits(['toggle', 'edit', 'remove'])
+const priorityNames = { high: '高', medium: '中', low: '低' }
+</script>
+
+<template>
+  <li class="task-item">
+    <div class="task-content">
+      <h3>{{ task.title }}</h3>
+      <div class="metadata">
+        <span>{{ courseName || '关联课程不存在或已删除' }}</span>
+        <span v-if="task.dueDate"
+          >截止 <time :datetime="task.dueDate">{{ task.dueDate }}</time></span
+        >
+        <span v-else>未设置截止日期</span>
+      </div>
+      <div class="tags">
+        <span class="tag" :class="priorityNames[task.priority] ? task.priority : ''">
+          优先级 {{ priorityNames[task.priority] || '未设置' }}
+        </span>
+        <span class="tag" :class="{ completed: task.completed, overdue }">
+          {{ task.completed ? '已完成' : overdue ? '已逾期' : '待完成' }}
+        </span>
+      </div>
+    </div>
+    <div class="actions">
+      <button
+        type="button"
+        :disabled="busy"
+        :aria-label="`${task.completed ? '恢复待完成' : '标为完成'}：${task.title}`"
+        @click="emit('toggle')"
+      >
+        {{ task.completed ? '恢复待完成' : '标为完成' }}
+      </button>
+      <button
+        type="button"
+        :disabled="busy"
+        :aria-label="`编辑：${task.title}`"
+        @click="emit('edit')"
+      >
+        编辑
+      </button>
+      <button
+        type="button"
+        class="remove"
+        :disabled="busy"
+        :aria-label="`删除：${task.title}`"
+        @click="emit('remove')"
+      >
+        删除
+      </button>
+    </div>
+  </li>
+</template>
+
+<style scoped>
+.task-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #d5dfe9;
+  border-radius: 12px;
+}
+.task-content {
+  flex: 1 1 200px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 6px 0 9px;
+  color: #465870;
+  font-size: 0.875rem;
+}
+.tags,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tag {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 0.8rem;
+  color: #374c67;
+  background: #edf2f9;
+}
+.high,
+.overdue {
+  background: #fee8e6;
+  color: #952323;
+}
+.medium {
+  background: #fff1d8;
+  color: #765017;
+}
+.completed {
+  background: #e3f4e9;
+  color: #235c3a;
+}
+button {
+  min-height: 44px;
+  padding: 7px 10px;
+  border: 1px solid #a8b4c3;
+  border-radius: 8px;
+  background: #fff;
+  color: #17263a;
+  font: inherit;
+  cursor: pointer;
+}
+button:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.remove {
+  color: #9d2424;
+}
+</style>
