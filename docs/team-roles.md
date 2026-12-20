@@ -8,7 +8,7 @@
 **数据方案：** Mock 数据 + localStorage  
 **开发人数：** 5 人  
 **文档版本：** v1.0  
-**项目负责人：** Memory0112（待补充真实姓名）
+**项目负责人：** 马悦睿（Memory0112）
 
 ---
 
@@ -44,9 +44,9 @@ StudyHub 旨在开发一个简洁、易用、支持电脑和手机访问的课�
 
 # 二、人员与任务分工
 
-## 成员 A：项目负责人 / 工程架构 / 学习总览
+## 成员 A（马悦睿）：项目负责人 / 工程架构 / 学习总览
 
-**负责人：** Memory0112  
+**负责人：** 马悦睿（Memory0112）  
 **GitHub 分支：** `feature/dashboard`
 
 ### 主要职责
@@ -94,9 +94,9 @@ src/
 
 ---
 
-## 成员 B：课程管理模块负责人
+## 成员 B（陈正思彧）：课程管理模块负责人
 
-**负责人：** 待填写  
+**负责人：** 陈正思彧  
 **GitHub 分支：** `feature/courses`
 
 ### 主要职责
@@ -143,9 +143,9 @@ src/
 
 ---
 
-## 成员 C：学习任务管理模块负责人
+## 成员 C（崔媛媛）：学习任务管理模块负责人
 
-**负责人：** 待填写  
+**负责人：** 崔媛媛  
 **GitHub 分支：** `feature/tasks`
 
 ### 主要职责
@@ -195,9 +195,9 @@ src/
 
 ---
 
-## 成员 D：数据管理 / 状态管理 / 个人中心
+## 成员 D（赵文鑫）：数据管理 / 状态管理 / 个人中心
 
-**负责人：** 待填写  
+**负责人：** 赵文鑫  
 **GitHub 分支：** `feature/data-profile`
 
 ### 主要职责
@@ -255,9 +255,9 @@ docs/
 
 ---
 
-## 成员 E：学习统计 / 测试与文档
+## 成员 E（边思桐）：学习统计 / 测试与文档
 
-**负责人：** 待填写  
+**负责人：** 边思桐  
 **GitHub 分支：** `feature/statistics`
 
 ### 主要职责
@@ -367,11 +367,11 @@ screenshots/
 
 | 成员 | 分支名称 |
 |---|---|
-| A | feature/dashboard |
-| B | feature/courses |
-| C | feature/tasks |
-| D | feature/data-profile |
-| E | feature/statistics |
+| A（马悦睿） | feature/dashboard |
+| B（陈正思彧） | feature/courses |
+| C（崔媛媛） | feature/tasks |
+| D（赵文鑫） | feature/data-profile |
+| E（边思桐） | feature/statistics |
 
 `main` 为稳定主分支。
 
